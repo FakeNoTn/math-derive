@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathDerive — Step-by-Step Equation Solver</title>
+  <meta name="description" content="Enter any mathematical equation and receive a complete, step-by-step derivation with every rule and formula clearly labeled." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Solve.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <header class="site-header">
+    <div class="logo">
+      <div class="logo-icon">∂</div>
+      <span class="logo-text">MathDerive</span>
+    </div>
+    <nav class="header-tags">
+      <span class="tag">Derivatives</span>
+      <span class="tag">Integrals</span>
+      <span class="tag">Algebra</span>
+      <span class="tag">Trig</span>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <section class="hero">
+      <h1 class="hero-title">
+        Every Equation.<br/>
+        <span class="gradient-text">Every Step. Every Rule.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Enter any mathematical expression and get a complete, annotated derivation — no steps skipped, every formula cited.
+      </p>
+    </section>
+
+    <!-- Input Panel -->
+    <section class="input-section">
+      <div class="mode-selector">
+        <button class="mode-btn active" data-mode="derivative" id="btn-derivative">
+          <span class="mode-icon">∂</span> Derivative
+        </button>
+        <button class="mode-btn" data-mode="integral" id="btn-integral">
+          <span class="mode-icon">∫</span> Integral
+        </button>
+        <button class="mode-btn" data-mode="simplify" id="btn-simplify">
+          <span class="mode-icon">≡</span> Simplify
+        </button>
+        <button class="mode-btn" data-mode="solve" id="btn-solve">
+          <span class="mode-icon">✕</span> Solve for x
+        </button>
+      </div>
+
+      <div class="input-card">
+        <div class="input-label">
+          <span class="label-icon">f(x) =</span>
+          <span class="label-hint">Use standard math notation</span>
+        </div>
+        <div class="input-row">
+          <input
+            type="text"
+            id="equation-input"
+            class="equation-input"
+            placeholder="e.g. x^3 + 2*x^2 - 5*x + 1"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="solve-btn" id="solve-btn" onclick="handleSolve()">
+            <span class="btn-text">Derive</span>
+            <span class="btn-icon">→</span>
+          </button>
+        </div>
+
+        <div class="preview-row" id="preview-row">
+          <span class="preview-label">Preview:</span>
+          <span id="math-preview" class="math-preview"></span>
+        </div>
+
+        <div class="examples-row">
+          <span class="examples-label">Try:</span>
+          <button class="example-chip" onclick="setExample('x^3 + 2*x^2 - 5*x + 1', 'derivative')">x³+2x²−5x+1</button>
+          <button class="example-chip" onclick="setExample('sin(x)*cos(x)', 'derivative')">sin(x)·cos(x)</button>
+          <button class="example-chip" onclick="setExample('e^x * x^2', 'derivative')">eˣ·x²</button>
+          <button class="example-chip" onclick="setExample('x^3 + 2*x^2 - 5*x', 'integral')">∫ x³+2x²−5x</button>
+          <button class="example-chip" onclick="setExample('ln(x)*x', 'derivative')">ln(x)·x</button>
+          <button class="example-chip" onclick="setExample('(x^2+1)/(x-1)', 'simplify')">(x²+1)/(x−1)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Panel -->
+    <section class="results-section" id="results-section" style="display:none;">
+      <div class="results-header">
+        <div class="results-title-row">
+          <h2 class="results-title" id="results-title">Step-by-Step Derivation</h2>
+          <div class="results-actions">
+            <button class="action-btn" onclick="copyResults()" title="Copy all steps">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copy
+            </button>
+            <button class="action-btn" onclick="clearResults()" title="Clear">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              Clear
+            </button>
+          </div>
+        </div>
+        <div class="problem-statement" id="problem-statement"></div>
+      </div>
+
+      <div class="steps-container" id="steps-container"></div>
+
+      <div class="final-answer-box" id="final-answer-box">
+        <div class="final-label">Final Answer</div>
+        <div class="final-math" id="final-math"></div>
+      </div>
+    </section>
+
+    <!-- Reference Panel -->
+    <section class="reference-section">
+      <h2 class="ref-title">Formula Reference</h2>
+      <div class="ref-grid">
+        <div class="ref-card">
+          <div class="ref-card-header">
+            <span class="ref-icon">∂</span> Derivative Rules
+          </div>
+          <ul class="ref-list">
+            <li><span class="rule-name">Power Rule:</span> <span class="rule-formula" data-formula="\frac{d}{dx}[x^n] = nx^{n-1}"></span></li>
+            <li><span class="rule-name">Product Rule:</span> <span class="rule-formula" data-formula="(fg)' = f'g + fg'"></span></li>
+            <li><span class="rule-name">Quotient Rule:</span> <span class="rule-formula" data-formula="\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}"></span></li>
+            <li><span class="rule-name">Chain Rule:</span> <span class="rule-formula" data-formula="\frac{d}{dx}[f(g(x))] = f'(g(x)) \cdot g'(x)"></span></li>
+            <li><span class="rule-name">Constant:</span> <span class="rule-formula" data-formula="\frac{d}{dx}[c] = 0"></span></li>
+            <li><span class="rule-name">Sum Rule:</span> <span class="rule-formula" data-formula="(f+g)' = f' + g'"></span></li>
+          </ul>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-header">
+            <span class="ref-icon">∫</span> Integral Rules
+          </div>
+          <ul class="ref-list">
+            <li><span class="rule-name">Power Rule:</span> <span class="rule-formula" data-formula="\int x^n\,dx = \frac{x^{n+1}}{n+1} + C"></span></li>
+            <li><span class="rule-name">Const Multiple:</span> <span class="rule-formula" data-formula="\int c\cdot f\,dx = c\int f\,dx"></span></li>
+            <li><span class="rule-name">Sum Rule:</span> <span class="rule-formula" data-formula="\int (f+g)\,dx = \int f\,dx + \int g\,dx"></span></li>
+            <li><span class="rule-name">Exp:</span> <span class="rule-formula" data-formula="\int e^x\,dx = e^x + C"></span></li>
+            <li><span class="rule-name">sin:</span> <span class="rule-formula" data-formula="\int \sin x\,dx = -\cos x + C"></span></li>
+            <li><span class="rule-name">cos:</span> <span class="rule-formula" data-formula="\int \cos x\,dx = \sin x + C"></span></li>
+          </ul>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-header">
+            <span class="ref-icon">📐</span> Trig Identities
+          </div>
+          <ul class="ref-list">
+            <li><span class="rule-name">sin':</span> <span class="rule-formula" data-formula="\frac{d}{dx}[\sin x] = \cos x"></span></li>
+            <li><span class="rule-name">cos':</span> <span class="rule-formula" data-formula="\frac{d}{dx}[\cos x] = -\sin x"></span></li>
+            <li><span class="rule-name">tan':</span> <span class="rule-formula" data-formula="\frac{d}{dx}[\tan x] = \sec^2 x"></span></li>
+            <li><span class="rule-name">eˣ':</span> <span class="rule-formula" data-formula="\frac{d}{dx}[e^x] = e^x"></span></li>
+            <li><span class="rule-name">ln':</span> <span class="rule-formula" data-formula="\frac{d}{dx}[\ln x] = \frac{1}{x}"></span></li>
+            <li><span class="rule-name">Pythagorean:</span> <span class="rule-formula" data-formula="\sin^2 x + \cos^2 x = 1"></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>MathDerive — Built for clarity. Every rule. Every step.</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
